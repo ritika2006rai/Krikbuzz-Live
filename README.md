@@ -37,7 +37,16 @@ All cricket matches are simulated.
 4. Configure MongoDB and environment variables.
 5. Run npm run dev.
 
-Backend URL: http://localhost:3000
+Local backend URL: http://localhost:3000
+Production backend URL: https://krikbuzz-live-1y1z.onrender.com
+
+## Frontend Production API
+
+Vite loads `frontend/.env.production` for production builds. It configures
+the deployed backend's `/api` endpoint and secure `/ws` WebSocket endpoint.
+For another deployment, set `VITE_API_URL` and `VITE_WS_URL` in the frontend
+hosting provider's build environment. Set the backend's `CLIENT_URL` to the
+frontend's deployed origin so browser API requests are allowed by CORS.
 
 ## Environment Variables
 
