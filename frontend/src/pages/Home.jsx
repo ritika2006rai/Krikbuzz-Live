@@ -9,7 +9,7 @@ import {
 
 import { Link } from "react-router-dom";
 import useLiveMatch from "../hooks/useLiveMatch";
-import PlayerScorecard from "../components/playerScorecard";
+import PlayerScorecard from "../components/PlayerScorecard.jsx";
 
 
 function Home() {
