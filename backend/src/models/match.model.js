@@ -1,5 +1,38 @@
 import mongoose from "mongoose";
 
+// Individual batting statistics
+const batterSchema = new mongoose.Schema(
+    {
+        name: { type: String, required: true },
+
+        runs: { type: Number, default: 0, min: 0 },
+
+        balls: { type: Number, default: 0, min: 0 },
+
+        fours: { type: Number, default: 0, min: 0 },
+
+        sixes: { type: Number, default: 0, min: 0 },
+
+        dismissed: { type: Boolean, default: false }
+    },
+    { _id: false }
+);
+
+// Individual bowling statistics
+const bowlerSchema = new mongoose.Schema(
+    {
+        name: { type: String, required: true },
+
+        legalBalls: { type: Number, default: 0, min: 0 },
+
+        runsConceded: { type: Number, default: 0, min: 0 },
+
+        wickets: { type: Number, default: 0, min: 0 }
+    },
+    { _id: false }
+);
+
+// Innings schema
 const inningsSchema = new mongoose.Schema(
     {
         battingTeam: {
@@ -34,11 +67,48 @@ const inningsSchema = new mongoose.Schema(
         completed: {
             type: Boolean,
             default: false
+        },
+
+        // Player statistics
+        batters: {
+            type: [batterSchema],
+            default: []
+        },
+
+        bowlers: {
+            type: [bowlerSchema],
+            default: []
+        },
+
+        strikerIndex: {
+            type: Number,
+            default: 0
+        },
+
+        nonStrikerIndex: {
+            type: Number,
+            default: 1
+        },
+
+        nextBatterIndex: {
+            type: Number,
+            default: 2
+        },
+
+        bowlerIndex: {
+            type: Number,
+            default: 0
+        },
+
+        playerStatsReady: {
+            type: Boolean,
+            default: false
         }
     },
     { _id: false }
 );
 
+// Main match schema
 const matchSchema = new mongoose.Schema(
     {
         matchId: {
@@ -105,7 +175,8 @@ const matchSchema = new mongoose.Schema(
 
         cycle: {
             type: Number,
-            default: 1
+            default: 1,
+            min: 0
         },
 
         target: {

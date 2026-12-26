@@ -9,6 +9,8 @@ import {
 
 import { Link } from "react-router-dom";
 import useLiveMatch from "../hooks/useLiveMatch";
+import PlayerScorecard from "../components/playerScorecard";
+
 
 function Home() {
 
@@ -86,11 +88,10 @@ function Home() {
 
                 <div className="flex flex-wrap justify-between items-center gap-3">
 
-                    <span className={`px-4 py-1 rounded-full font-bold text-sm ${
-                        match.status === "live"
+                    <span className={`px-4 py-1 rounded-full font-bold text-sm ${match.status === "live"
                             ? "bg-red-500/15 text-red-400"
                             : "bg-slate-700 text-white"
-                    }`}>
+                        }`}>
 
                         {match.status.toUpperCase()}
 
@@ -132,11 +133,11 @@ function Home() {
                                 {match.currentInnings === index + 1 &&
                                     match.status === "live" && (
 
-                                    <span className="text-xs text-lime-400 bg-lime-400/10 px-3 py-1 rounded-full">
-                                        Batting
-                                    </span>
+                                        <span className="text-xs text-lime-400 bg-lime-400/10 px-3 py-1 rounded-full">
+                                            Batting
+                                        </span>
 
-                                )}
+                                    )}
 
                             </div>
 
@@ -233,11 +234,10 @@ function Home() {
                                 className="flex items-start gap-4 bg-slate-900 rounded-xl p-4"
                             >
 
-                                <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center font-bold ${
-                                    ball.isWicket
+                                <div className={`shrink-0 w-12 h-12 rounded-xl flex items-center justify-center font-bold ${ball.isWicket
                                         ? "bg-red-500/20 text-red-400"
                                         : "bg-lime-400/10 text-lime-400"
-                                }`}>
+                                    }`}>
 
                                     {ball.isWicket
                                         ? "W"
@@ -285,7 +285,7 @@ function Home() {
                     </div>
 
                 </section>
-
+                <PlayerScorecard match={match} />
                 {/* Side Panel */}
 
                 <aside className="space-y-5">

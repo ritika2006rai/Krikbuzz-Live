@@ -5,6 +5,11 @@ import {
     settleOverPredictions
 } from "../services/prediction.service.js";
 import { generateAICommentary } from "../services/commentary.service.js";
+import {
+    getDeliveryPlayers,
+    updatePlayerStats,
+    resetPlayerStats
+} from "./playerStats.js";
 
 // Prevent overlapping simulator operations
 let isRunning = false;
@@ -62,6 +67,8 @@ const resetMatch = (match) => {
         innings.wickets = 0;
         innings.legalBalls = 0;
         innings.completed = false;
+
+        resetPlayerStats(innings);
     }
 
     // Do not reset lastSeq
@@ -84,7 +91,6 @@ const recoverPendingBall = async (match) => {
         throw new Error("Unexpected sequence mismatch");
     }
 
-    // Recover a new demo cycle if necessary
     if (
         latestBall.cycle === match.cycle + 1 &&
         match.status === "completed"
@@ -101,9 +107,26 @@ const recoverPendingBall = async (match) => {
 
     const innings = match.innings[latestBall.innings - 1];
 
+    const deliveryPlayers = getDeliveryPlayers(innings);
+
+    // Recover team score
     innings.runs = latestBall.totalRuns;
     innings.wickets = latestBall.totalWickets;
     innings.legalBalls = latestBall.legalBalls;
+
+    // Recover individual player statistics
+    if (
+        deliveryPlayers &&
+        deliveryPlayers.batter === latestBall.batter &&
+        deliveryPlayers.bowler === latestBall.bowler
+    ) {
+        updatePlayerStats(innings, latestBall);
+
+    } else if (innings.playerStatsReady) {
+
+        // Do not display inconsistent player statistics
+        resetPlayerStats(innings);
+    }
 
     match.lastSeq = latestBall.seq;
 
@@ -120,9 +143,12 @@ const recoverPendingBall = async (match) => {
         innings.completed = true;
 
         if (latestBall.innings === 1) {
+
             match.target = innings.runs + 1;
             match.currentInnings = 2;
+
         } else {
+
             match.status = "completed";
 
             const first = match.innings[0].runs;
@@ -130,7 +156,7 @@ const recoverPendingBall = async (match) => {
 
             match.winner =
                 second > first ? match.teamB :
-                    first > second ? match.teamA : "Tie";
+                first > second ? match.teamA : "Tie";
         }
     }
 
@@ -174,6 +200,7 @@ export const simulateBall = async () => {
         const ballNumber = (innings.legalBalls % 6) + 1;
 
         const outcome = generateOutcome();
+        const deliveryPlayers = getDeliveryPlayers(innings);
 
         // Update score
         innings.runs += outcome.runs + outcome.extras;
@@ -188,7 +215,7 @@ export const simulateBall = async () => {
 
         // Increment sequence number
         match.lastSeq += 1;
-
+        updatePlayerStats(innings, outcome);
         // Save delivery
         const ball = await Ball.create({
 
@@ -206,9 +233,9 @@ export const simulateBall = async () => {
 
             battingTeam: innings.battingTeam,
 
-            batter: `${innings.battingTeam} Batter ${innings.wickets + (outcome.isWicket ? 0 : 1)}`,
+            batter: deliveryPlayers?.batter || `${innings.battingTeam} Batter`,
 
-            bowler: `${innings.bowlingTeam} Bowler`,
+            bowler: deliveryPlayers?.bowler || `${innings.bowlingTeam} Bowler`,
 
             runs: outcome.runs,
 
